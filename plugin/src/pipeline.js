@@ -116,8 +116,8 @@ async function read(ps, doc, fit, { sceneRef, upload, context, minSide }, maxRef
  * @param {number} [o.n=1]
  * @param {string} [o.quality]
  * @param {string} [o.resolution="auto"]  "auto": the smallest size that covers the selection, at least about twice its size (1K for a
- *   small one, else 2K or more), up to 4K (provider.autoMax);
- *   "1K" / "2K" / "4K": that size, when the model offers it
+ *   small one, else 2K or more), up to 4K (provider.autoMax, or autoMaxFor(model));
+ *   "1K" / "2K" / "4K" / "8K": that size, when the model offers it
  * @param {boolean} [o.sceneRef]  also send the whole photo, reduced, as a scene reference (roadmap 3.3)
  * @param {"crop"|"target"} [o.upload="crop"]  size of the image sent: the area's own pixels at most
  *   (default), or the output size, upscaling a smaller area (the old way, for A/B tests)
@@ -151,7 +151,7 @@ async function runGeneration(o) {
     return s.width >= 2 * w && s.height >= 2 * h ? "1K" : "2K";
   };
   const fit = (w, h) =>
-    forced ? provider.fitSize(o.model, w, h, o.resolution, { exact: true }) : provider.fitSize(o.model, w, h, provider.autoMax || "4K", { minTier: floor(w, h) });
+    forced ? provider.fitSize(o.model, w, h, o.resolution, { exact: true }) : provider.fitSize(o.model, w, h, (provider.autoMaxFor && provider.autoMaxFor(o.model)) || provider.autoMax || "4K", { minTier: floor(w, h) });
 
   progress("Reading the image");
   const maxRefs = provider.maxReferences ? provider.maxReferences(o.model) : 0;

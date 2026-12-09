@@ -7,7 +7,7 @@ Every version is listed here, newest first, with the [releases on GitHub](https:
 
 ## 0.1.3
 
-- **Nano Banana 3**, Google's newest image model, with a Google (Gemini API) key. It is the first Nano Banana that takes the selection as a real mask, and costs the same as Nano Banana 2.1. It is now the default model for Google. It goes up to 2K: with a selection, Google offers it at 1K and 2K only. See [Nano Banana 3 in Photoshop](/nano-banana-3-in-photoshop/).
+- **Nano Banana 3**, Google's newest image model, with a Google (Gemini API) key. It is the first Nano Banana that takes the selection as a real mask, and costs the same as Nano Banana 2.1. It is now the default model for Google. It goes up to 8K when you choose it: Google takes the real mask at 1K and 2K only, so at 4K and 8K the selection goes as a guide, as with other models, and Auto stays at 2K. See [Nano Banana 3 in Photoshop](/nano-banana-3-in-photoshop/).
 
 ## 0.1.2
 

@@ -1,6 +1,6 @@
 // Size choice shared by providers that work in aspect ratios and size tiers (OpenRouter, Gemini).
 
-const TIER_ORDER = ["1K", "2K", "4K"];
+const TIER_ORDER = ["1K", "2K", "4K", "8K"];
 const rank = (t) => TIER_ORDER.indexOf(t);
 
 /** The ratio among `ratios` closest to w/h (compared in log space); `value(r)` is its width/height. */
@@ -39,4 +39,4 @@ function chooseTier(tiers, w, h, maxTier, { exact = false, minTier = null } = {}
   );
 }
 
-module.exports = { closestRatio, chooseTier, TIER_ORDER };
+module.exports = { closestRatio, chooseTier, TIER_ORDER, rank };

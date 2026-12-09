@@ -435,13 +435,14 @@ function openMenu(chip, items, onPick, searchHint) {
 // choice for. It stays open while choosing.
 
 /** What Auto does, under the Resolution row: it goes up to 4K unless the provider caps Auto lower. */
-function autoHint(provider, sizes) {
-  const max = provider.autoMax || "4K";
+function autoHint(provider, sizes, model) {
+  const max = (provider.autoMaxFor && provider.autoMaxFor(model)) || provider.autoMax || "4K";
   const top = sizes.includes(max) ? max : sizes[sizes.length - 1];
   const slow = top === "4K" ? " (slower and costs more)" : "";
   const small = sizes.includes("1K") ? "1K for a small selection, " : "";
   const large = top === "2K" ? (small ? "2K otherwise" : "2K") : `2K, or more for a large one, up to ${top}${slow}`;
-  return `Auto uses ${small}${large}: about twice the selection's size, as sharp as your photo. Pick a size to always use it.`;
+  const note = provider.sizeNote ? provider.sizeNote(model) : "";
+  return `Auto uses ${small}${large}: about twice the selection's size, as sharp as your photo. Pick a size to always use it.${note ? ` ${note}` : ""}`;
 }
 
 /** The popup's rows, in order; a setting the model has no choice for is left out. */
@@ -456,7 +457,7 @@ function optionRows() {
       values: [{ id: "auto", label: "Auto" }, ...offer.resolutions.map((r) => ({ id: r, label: r }))],
       current: currentResolution(),
       set: (r) => (prefs.resolution = r),
-      hint: autoHint(getProvider(prefs.provider), offer.resolutions),
+      hint: autoHint(getProvider(prefs.provider), offer.resolutions, currentModel()),
     });
   }
   rows.push({

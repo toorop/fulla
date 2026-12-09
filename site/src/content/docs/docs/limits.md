@@ -13,13 +13,13 @@ Fulla relies on AI models that are good, but not perfect. Here is what to expect
 
 ## About 4K at most
 
-The models return at most about 4K pixels on the long side, 2K for OpenAI and Qwen models; 2K for Nano Banana 3 too, as Google offers it with a mask at 1K and 2K only. A larger selection gets a result enlarged to fit, which looks softer. When that happens, the card says so: "Large area: enlarged 2.1x, may look soft. Try a higher resolution or a smaller selection."
+The models return at most about 4K pixels on the long side, 2K for OpenAI and Qwen models; Nano Banana 3 goes to 8K when you choose it. A larger selection gets a result enlarged to fit, which looks softer. When that happens, the card says so: "Large area: enlarged 2.1x, may look soft. Try a higher resolution or a smaller selection."
 
 To keep it sharp, fill a large area in several parts, as when [extending a photo](/docs/generative-fill/remove-and-extend/) band by band. See [Resolution](/docs/generative-fill/resolution/).
 
 ## The model treats the selection as a guide
 
-Models don't stop exactly at the edge of the area they were given (Nano Banana 3, which gets the selection as a real mask, keeps to it better). Fulla clips their result to your selection, with a soft edge, so nothing outside it changes. But an object the model added can be cut where the selection ends: [select generously](/docs/generative-fill/tips/#select-generously) and leave room for shadows.
+Models don't stop exactly at the edge of the area they were given (Nano Banana 3, which gets the selection as a real mask up to 2K, keeps to it better). Fulla clips their result to your selection, with a soft edge, so nothing outside it changes. But an object the model added can be cut where the selection ends: [select generously](/docs/generative-fill/tips/#select-generously) and leave room for shadows.
 
 ## The model may redraw more than the area
 

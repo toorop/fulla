@@ -263,9 +263,10 @@ test("gemini fitSize picks the closest ratio and smallest covering tier", () => 
   assert.equal(gemini.fitSize("gemini-nano-banana-2.1", 8000, 1000, "1K").aspectRatio, "8:1");
   assert.equal(gemini.fitSize("gemini-3-pro-image", 8000, 1000, "1K").aspectRatio, "21:9", "pro has no 8:1");
   assert.equal(gemini.fitSize("gemini-3.1-flash-lite-image", 6000, 4000, "4K").imageSize, "1K", "lite is 1K only");
-  // Google refuses Nano Banana 3 above 2K with a hard mask: Auto's 4K ceiling becomes 2K.
-  assert.deepEqual(gemini.resolutions("gemini-nano-banana-3"), ["1K", "2K"]);
-  assert.equal(gemini.fitSize("gemini-nano-banana-3", 6000, 3400, "4K").imageSize, "2K");
+  // Nano Banana 3 goes to 8K when chosen, within Google's 8192 x 8192 pixel cap.
+  const big = gemini.fitSize("gemini-nano-banana-3", 20000, 11000, "8K", { exact: true });
+  assert.equal(big.imageSize, "8K");
+  assert.ok(big.width * big.height <= 8192 * 8192 && big.width > 10800, `${big.width}x${big.height}`);
 });
 
 const geminiOk = (n) => ({
@@ -307,6 +308,13 @@ test("gemini marks the hard mask for Nano Banana 3 and enlarges an area under 51
   };
   assert.deepEqual(dims(parts[1].inline_data.data), [1024, 512]);
   assert.deepEqual(dims(parts[2].inline_data.data), [1024, 512]);
+  // Google refuses the real mask above 2K: at 4K the mask goes as a hint, at the area's own size.
+  const big = gemini.fitSize("gemini-nano-banana-3", 5000, 2800, "4K", { exact: true });
+  await gemini.generate(req({ fetch, model: "gemini-nano-banana-3", target: big, n: 1 }));
+  const loose = fetch.calls[1].body.contents[0].parts;
+  assert.equal(loose[1].image_metadata, undefined);
+  assert.equal(loose[2].image_metadata, undefined);
+  assert.deepEqual(dims(loose[1].inline_data.data), [64, 32]);
 });
 
 test("gemini falls back to responseFormat when imageConfig is rejected, and remembers", async () => {
@@ -659,6 +667,7 @@ test("sizes: Auto takes the smallest size that covers the area, at least about t
   assert.equal((await sizeFor(gemini, "gemini-nano-banana-2.1", "auto", 650, 650)).imageSize, "2K", "Auto never enlarges the tile: an area just over 1K gets 2K");
   assert.equal((await sizeFor(gemini, "gemini-nano-banana-2.1", "auto", 2400, 2400)).imageSize, "4K", "Auto goes up to 4K for a large area");
   assert.equal((await sizeFor(openrouter, "google/gemini-3-pro-image", "auto", 2400, 2400)).imageSize, "4K");
+  assert.equal((await sizeFor(gemini, "gemini-nano-banana-3", "auto", 2400, 2400)).imageSize, "2K", "Nano Banana 3's Auto stays at 2K, where it takes the real mask");
   const os = await sizeFor(openai, "gpt-image-2", "auto");
   assert.ok(os.width * os.height > 1024 * 1024, `OpenAI's Auto also asks 2K when 1K is less than twice the area, got ${os.width}x${os.height}`);
   const ss = await sizeFor(openai, "gpt-image-2", "auto", 240, 240);

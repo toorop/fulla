@@ -1316,7 +1316,7 @@ const SCENARIOS = {
   async nb3MaskProbe() {
     // One raw Nano Banana 3 hard-mask request at 4K with the saved Gemini key, no retries. Refused (400,
     // not billed) as long as Google takes hard-mask edits at 1K and 2K only; if it is accepted (billed,
-    // about $0.13), Google has lifted the limit and Fulla can offer 4K again (gemini.js).
+    // about $0.13), Google has lifted the limit and gemini.js can send the real mask at 4K too.
     const apiKey = await settings.getKey("gemini");
     expect(apiKey, "no Gemini key saved");
     const b64 = require("./bytes").toBase64;
@@ -1345,9 +1345,9 @@ const SCENARIOS = {
       }
       return { status: res.status, ...summary };
     };
-    // 2026-12-09, 2048x1152 base: 1K and 2K accepted; 4K and 8K refused.
+    // 2026-12-09, 2048x1152 base: 1K and 2K accepted; 4K and 8K refused; 4K without image_metadata accepted.
     const r = await call(2048, 1152, "4K");
-    return { "4K": r, verdict: r.status === 400 ? "still refused: keep Nano Banana 3 at 2K" : "ACCEPTED: Google lifted the limit, offer 4K again" };
+    return { "4K": r, verdict: r.status === 400 ? "still refused: keep the real mask at 2K at most" : "ACCEPTED: Google lifted the limit, raise hardMaskMax" };
   },
 
   async geminiRaw() {

@@ -3,7 +3,7 @@ layout: ../layouts/Article.astro
 title: Nano Banana in Photoshop
 metaTitle: 'Nano Banana in Photoshop: two ways to use it for generative fill'
 description: Two ways to use Google's Nano Banana models in Photoshop, with Adobe's generative fill or with the free Fulla plugin, and how to set Fulla up.
-updated: 2026-11-15
+updated: 2026-12-09
 ---
 
 Nano Banana is the name of Google's Gemini image models. There are two ways to use them for generative fill in Photoshop: through Adobe's own generative fill, paid in credits, or through Fulla, a free plugin, paid per image to the AI service you connect.
@@ -14,12 +14,13 @@ Adobe offers Nano Banana 2 and Nano Banana Pro as partner models in Photoshop's 
 
 ## With Fulla
 
-Fulla is a free, open-source plugin for Photoshop. Its recommended model is **Nano Banana 2.1**, a newer version than the Nano Banana 2 in Photoshop's generative fill; it also offers **Nano Banana Pro** and, with a Google key, **Nano Banana 2 Lite**. You pay per image, about 5 cents for Nano Banana 2.1 at 1K or 2K, and see the cost of each run in dollars.
+Fulla is a free, open-source plugin for Photoshop. Its recommended model is **Nano Banana 2.1**, a newer version than the Nano Banana 2 in Photoshop's generative fill; it also offers **Nano Banana Pro** and, with a Google key, **Nano Banana 3**, Google's newest, and **Nano Banana 2 Lite**. You pay per image, about 5 cents for Nano Banana 2.1 at 1K or 2K, and see the cost of each run in dollars.
 
 | Model in Fulla | Through OpenRouter | With a Google key |
 | --- | --- | --- |
 | Nano Banana 2.1 (recommended) | Yes | Yes |
 | Nano Banana Pro | Yes | Yes |
+| Nano Banana 3 (new, see [Nano Banana 3 in Photoshop](/nano-banana-3-in-photoshop/)) | Not yet | Yes |
 | Nano Banana 2 Lite | No | Yes |
 
 ## Set up Nano Banana in Photoshop with Fulla

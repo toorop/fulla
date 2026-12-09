@@ -1,9 +1,10 @@
 // Google Gemini adapter: generateContent with the image plus a black/white mask image.
-// Gemini has no true mask parameter; the mask is a hint and Fulla clips the result in Photoshop.
+// Nano Banana 3 takes the mask as a real one (hard mask: imageMetadata MASK, white = change); for the
+// older models it is only a hint. Either way Fulla clips the result in Photoshop.
 
 const { toBase64, fromBase64 } = require("../bytes");
 const { encodePng } = require("../png");
-const { binarize } = require("../image");
+const { binarize, resample } = require("../image");
 const { maskImagePrompt } = require("../prompts");
 const { postJson, getJson, ProviderError } = require("./http");
 const { closestRatio, chooseTier } = require("./sizing");
@@ -27,15 +28,21 @@ const WIDE = ["1:4", "4:1", "1:8", "8:1"];
 const R14 = Object.keys(RATIOS_1K);
 const R10 = R14.filter((r) => !WIDE.includes(r));
 
-// inputs = images a request may carry: 14 for Nano Banana 2.1 and Pro (Google's model pages, checked
-// 2026-11-09); not documented for 2 Lite, assumed the same.
+// inputs = images a request may carry: 14 for Nano Banana 3, 2.1 and Pro (Google's model pages, checked
+// 2026-11-09 and 2026-12-09); not documented for 2 Lite, assumed the same.
+// hardMask: the model honours a mask image marked imageMetadata MASK (Nano Banana 3, 2026-12-08).
 const MODELS = [
+  // 8K only when chosen: Auto stops at 4K (pipeline.js).
+  { id: "gemini-nano-banana-3", label: "Nano Banana 3", note: "New", ratios: R14, tiers: ["1K", "2K", "4K", "8K"], inputs: 14, hardMask: true },
   { id: "gemini-nano-banana-2.1", label: "Nano Banana 2.1", ratios: R14, tiers: ["1K", "2K", "4K"], inputs: 14 },
   // Pro bills 1K and 2K the same (1,120 tokens, checked 2026-11-07), so 1K is not offered.
   { id: "gemini-3-pro-image", label: "Nano Banana Pro", ratios: R10, tiers: ["2K", "4K"], inputs: 14 },
   { id: "gemini-3.1-flash-lite-image", label: "Nano Banana 2 Lite", note: "Fast", ratios: R14, tiers: ["1K"], inputs: 14 },
 ];
-const TIER_MULT = { "1K": 1, "2K": 2, "4K": 4 };
+const TIER_MULT = { "1K": 1, "2K": 2, "4K": 4, "8K": 8 };
+// 8K is capped at 8192 x 8192 pixels in all (Google's docs, 2026-12-09): wide ratios come out a little
+// under 8x their 1K size (16:9 about 10,900 x 6,100). Fulla only needs the shape right.
+const MAX_PIXELS = 8192 * 8192;
 
 function modelInfo(model) {
   // A model not in the catalogue (saved by an older version) gets the widest common set.
@@ -47,7 +54,10 @@ function fitSize(model, w, h, maxTier = "2K", opts = {}) {
   const info = modelInfo(model);
   const ratio = closestRatio(info.ratios, w, h, (r) => RATIOS_1K[r][0] / RATIOS_1K[r][1]);
   const [bw, bh] = RATIOS_1K[ratio];
-  const size = (t) => ({ width: bw * TIER_MULT[t], height: bh * TIER_MULT[t] });
+  const size = (t) => {
+    const k = Math.min(TIER_MULT[t], Math.sqrt(MAX_PIXELS / (bw * bh)));
+    return { width: Math.floor(bw * k), height: Math.floor(bh * k) };
+  };
   const tier = chooseTier(info.tiers, w, h, maxTier, opts, size);
   return { ...size(tier), aspectRatio: ratio, imageSize: tier };
 }
@@ -139,7 +149,10 @@ function usageFrom(json) {
 // Which config field the API accepted last time, per model ("responseFormat" or "imageConfig").
 const configStyle = {};
 
-function buildBody(text, imgB64, maskB64, size, style, extraB64) {
+// A hard-mask base image must be at least 512 px on each side (Google's docs, 2026-12-09).
+const HARD_MASK_MIN_SIDE = 512;
+
+function buildBody(text, imgB64, maskB64, size, style, extraB64, hardMask) {
   const image = { aspectRatio: size.aspectRatio, imageSize: size.imageSize };
   const generationConfig = { responseModalities: ["IMAGE"] };
   if (style === "imageConfig") generationConfig.imageConfig = image;
@@ -150,8 +163,8 @@ function buildBody(text, imgB64, maskB64, size, style, extraB64) {
         role: "user",
         parts: [
           { text },
-          { inline_data: { mime_type: "image/png", data: imgB64 } },
-          { inline_data: { mime_type: "image/png", data: maskB64 } },
+          { inline_data: { mime_type: "image/png", data: imgB64 }, ...(hardMask ? { image_metadata: { reference_type: "BASE_IMAGE" } } : {}) },
+          { inline_data: { mime_type: "image/png", data: maskB64 }, ...(hardMask ? { image_metadata: { reference_type: "MASK" } } : {}) },
           ...extraB64.map((data) => ({ inline_data: { mime_type: "image/png", data } })),
         ],
       },
@@ -169,11 +182,13 @@ async function generateOne(req, text, imgB64, maskB64, size, extraB64) {
       fetch: req.fetch,
       url: urlFor(req.model),
       headers: { "x-goog-api-key": req.apiKey },
-      body: buildBody(text, imgB64, maskB64, size, s, extraB64),
+      body: buildBody(text, imgB64, maskB64, size, s, extraB64, !!modelInfo(req.model).hardMask),
       classify,
       host: HOST,
       cancelled: req.cancelled,
       whenCancelled: req.whenCancelled,
+      // Google asks for at least 5 minutes at 8K; Fulla's 5 minutes would cut it short.
+      timeoutMs: size.imageSize === "8K" ? 10 * 60 * 1000 : undefined,
     });
   let json;
   try {
@@ -207,9 +222,21 @@ function maxReferences(model) {
 /** Same request shape as openai.generate. Variations run as parallel requests. */
 async function generate(req) {
   if (!req.apiKey) throw new ProviderError("Add your Gemini API key in the Providers tab first.", { code: "no_key" });
-  const { width, height } = req.image;
-  const imgB64 = toBase64(encodePng(req.image.rgb, width, height, 3));
-  const maskB64 = toBase64(encodePng(binarize(req.mask), width, height, 1));
+  let { width, height } = req.image;
+  let rgb = req.image.rgb;
+  let mask = binarize(req.mask);
+  const short = Math.min(width, height);
+  if (modelInfo(req.model).hardMask && short < HARD_MASK_MIN_SIDE) {
+    // A small area is sent enlarged: Google refuses a hard-mask base under 512 px.
+    const k = HARD_MASK_MIN_SIDE / short;
+    const w2 = Math.max(HARD_MASK_MIN_SIDE, Math.round(width * k));
+    const h2 = Math.max(HARD_MASK_MIN_SIDE, Math.round(height * k));
+    rgb = resample(rgb, width, height, 3, w2, h2);
+    mask = binarize(resample(mask, width, height, 1, w2, h2));
+    [width, height] = [w2, h2];
+  }
+  const imgB64 = toBase64(encodePng(rgb, width, height, 3));
+  const maskB64 = toBase64(encodePng(mask, width, height, 1));
   const size = req.target.aspectRatio ? req.target : fitSize(req.model, req.target.width, req.target.height, "2K");
   const own = (req.refs || []).slice(0, maxReferences(req.model));
   // The whole photo, then the user's references, after the picture and its mask.

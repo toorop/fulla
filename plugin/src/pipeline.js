@@ -117,7 +117,7 @@ async function read(ps, doc, fit, { sceneRef, upload, context, minSide }, maxRef
  * @param {string} [o.quality]
  * @param {string} [o.resolution="auto"]  "auto": the smallest size that covers the selection, at least about twice its size (1K for a
  *   small one, else 2K or more), up to 4K (provider.autoMax);
- *   "1K" / "2K" / "4K": that size, when the model offers it
+ *   "1K" / "2K" / "4K" / "8K": that size, when the model offers it
  * @param {boolean} [o.sceneRef]  also send the whole photo, reduced, as a scene reference (roadmap 3.3)
  * @param {"crop"|"target"} [o.upload="crop"]  size of the image sent: the area's own pixels at most
  *   (default), or the output size, upscaling a smaller area (the old way, for A/B tests)

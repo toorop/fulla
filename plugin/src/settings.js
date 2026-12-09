@@ -4,10 +4,10 @@ const PREFS_KEY = "fulla.prefs.v1";
 
 const DEFAULTS = {
   provider: "openrouter",
-  models: { openrouter: "google/gemini-nano-banana-2.1", openai: "gpt-image-2.5-sunburst", gemini: "gemini-nano-banana-2.1" },
+  models: { openrouter: "google/gemini-nano-banana-2.1", openai: "gpt-image-2.5-sunburst", gemini: "gemini-nano-banana-3" },
   n: 1,
   quality: "auto",
-  resolution: "auto", // or "1K" / "2K" / "4K" when the model offers it
+  resolution: "auto", // or "1K" / "2K" / "4K" / "8K" when the model offers it
 };
 
 function secure() {

@@ -5,6 +5,10 @@ description: What changed in each version of Fulla.
 
 Every version is listed here, newest first, with the [releases on GitHub](https://github.com/toorop/fulla/releases).
 
+## 0.1.3
+
+- **Nano Banana 3**, Google's newest image model, with a Google (Gemini API) key. It is the first Nano Banana that takes the selection as a real mask, and costs the same as Nano Banana 2.1. It is now the default model for Google, and offers 8K when you choose it (Auto stays at 4K at most). See [Nano Banana 3 in Photoshop](/nano-banana-3-in-photoshop/).
+
 ## 0.1.2
 
 - **Add a key** now works for OpenRouter too: paste a key you created on openrouter.ai, for example one with a credit limit. Connect with OpenRouter stays the easy way.

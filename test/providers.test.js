@@ -263,6 +263,12 @@ test("gemini fitSize picks the closest ratio and smallest covering tier", () => 
   assert.equal(gemini.fitSize("gemini-nano-banana-2.1", 8000, 1000, "1K").aspectRatio, "8:1");
   assert.equal(gemini.fitSize("gemini-3-pro-image", 8000, 1000, "1K").aspectRatio, "21:9", "pro has no 8:1");
   assert.equal(gemini.fitSize("gemini-3.1-flash-lite-image", 6000, 4000, "4K").imageSize, "1K", "lite is 1K only");
+  // Nano Banana 3 goes to 8K when chosen, within Google's 8192 x 8192 pixel cap; Auto's 4K ceiling holds.
+  const big = gemini.fitSize("gemini-nano-banana-3", 20000, 11000, "8K", { exact: true });
+  assert.equal(big.imageSize, "8K");
+  assert.ok(big.width * big.height <= 8192 * 8192 && big.width > 10800, `${big.width}x${big.height}`);
+  assert.deepEqual(gemini.fitSize("gemini-nano-banana-3", 1000, 1000, "8K", { exact: true }), { width: 8192, height: 8192, aspectRatio: "1:1", imageSize: "8K" });
+  assert.equal(gemini.fitSize("gemini-nano-banana-3", 20000, 11000, "4K").imageSize, "4K");
 });
 
 const geminiOk = (n) => ({
@@ -284,8 +290,26 @@ test("gemini sends image + mask, runs variations in parallel, reads inlineData",
   assert.equal(parts.length, 3);
   assert.ok(parts[0].text.includes("a red door") && parts[0].text.includes("white marks the area to change"));
   assert.equal(parts[1].inline_data.mime_type, "image/png");
+  assert.equal(parts[2].image_metadata, undefined, "older models get the mask as a plain image");
   assert.deepEqual(body.generationConfig.responseModalities, ["IMAGE"]);
   assert.deepEqual(body.generationConfig.imageConfig, { aspectRatio: "16:9", imageSize: "1K" });
+});
+
+test("gemini marks the hard mask for Nano Banana 3 and enlarges an area under 512 px", async () => {
+  const fetch = fakeFetch(() => geminiOk(4));
+  const target = gemini.fitSize("gemini-nano-banana-3", 1376, 768, "2K");
+  await gemini.generate(req({ fetch, model: "gemini-nano-banana-3", target, n: 1 }));
+  const parts = fetch.calls[0].body.contents[0].parts;
+  assert.deepEqual(parts[1].image_metadata, { reference_type: "BASE_IMAGE" });
+  assert.deepEqual(parts[2].image_metadata, { reference_type: "MASK" });
+  // PNG width and height sit at bytes 16-23 (IHDR); the 64x32 test image goes up to 1024x512, mask too.
+  const dims = (b64) => {
+    const b = fromBase64(b64);
+    const at = (i) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+    return [at(16), at(20)];
+  };
+  assert.deepEqual(dims(parts[1].inline_data.data), [1024, 512]);
+  assert.deepEqual(dims(parts[2].inline_data.data), [1024, 512]);
 });
 
 test("gemini falls back to responseFormat when imageConfig is rejected, and remembers", async () => {

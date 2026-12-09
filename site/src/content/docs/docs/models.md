@@ -14,8 +14,10 @@ A model is what makes the image. The same model can come from more than one prov
 | Provider | Models |
 | --- | --- |
 | OpenRouter | Nano Banana 2.1 (default), Nano Banana Pro, Qwen Image 3, Qwen Image 2.1 Pro, MiniMax H3 Image, Seedream 5.5, GPT Image 2.6, GPT Image 2.5 Sunburst |
-| Google (Gemini API) | Nano Banana 2.1 (default), Nano Banana Pro, Nano Banana 2 Lite |
+| Google (Gemini API) | Nano Banana 3 (default, new), Nano Banana 2.1, Nano Banana Pro, Nano Banana 2 Lite |
 | OpenAI | GPT Image 2.5 Sunburst (default), GPT Image 2.5 Flare, GPT Image 2 |
+
+**Nano Banana 3**, Google's newest image model (8 December 2026), is in Fulla with a Google key. It is the first Nano Banana that takes the selection as a real mask, so it knows exactly which area to change. It costs the same as Nano Banana 2.1. OpenRouter doesn't offer it yet. See [Nano Banana 3 in Photoshop](/nano-banana-3-in-photoshop/).
 
 Of these, only Nano Banana Pro is also in Photoshop's own generative fill, which offers Nano Banana 2, not 2.1. Seedream, MiniMax, Qwen Image and GPT Image are not there (checked on 16 November 2026).
 

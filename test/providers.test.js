@@ -263,12 +263,9 @@ test("gemini fitSize picks the closest ratio and smallest covering tier", () => 
   assert.equal(gemini.fitSize("gemini-nano-banana-2.1", 8000, 1000, "1K").aspectRatio, "8:1");
   assert.equal(gemini.fitSize("gemini-3-pro-image", 8000, 1000, "1K").aspectRatio, "21:9", "pro has no 8:1");
   assert.equal(gemini.fitSize("gemini-3.1-flash-lite-image", 6000, 4000, "4K").imageSize, "1K", "lite is 1K only");
-  // Nano Banana 3 goes to 8K when chosen, within Google's 8192 x 8192 pixel cap; Auto's 4K ceiling holds.
-  const big = gemini.fitSize("gemini-nano-banana-3", 20000, 11000, "8K", { exact: true });
-  assert.equal(big.imageSize, "8K");
-  assert.ok(big.width * big.height <= 8192 * 8192 && big.width > 10800, `${big.width}x${big.height}`);
-  assert.deepEqual(gemini.fitSize("gemini-nano-banana-3", 1000, 1000, "8K", { exact: true }), { width: 8192, height: 8192, aspectRatio: "1:1", imageSize: "8K" });
-  assert.equal(gemini.fitSize("gemini-nano-banana-3", 20000, 11000, "4K").imageSize, "4K");
+  // Google refuses Nano Banana 3 above 2K with a hard mask: Auto's 4K ceiling becomes 2K.
+  assert.deepEqual(gemini.resolutions("gemini-nano-banana-3"), ["1K", "2K"]);
+  assert.equal(gemini.fitSize("gemini-nano-banana-3", 6000, 3400, "4K").imageSize, "2K");
 });
 
 const geminiOk = (n) => ({

@@ -32,17 +32,15 @@ const R10 = R14.filter((r) => !WIDE.includes(r));
 // 2026-11-09 and 2026-12-09); not documented for 2 Lite, assumed the same.
 // hardMask: the model honours a mask image marked imageMetadata MASK (Nano Banana 3, 2026-12-08).
 const MODELS = [
-  // 8K only when chosen: Auto stops at 4K (pipeline.js).
-  { id: "gemini-nano-banana-3", label: "Nano Banana 3", note: "New", ratios: R14, tiers: ["1K", "2K", "4K", "8K"], inputs: 14, hardMask: true },
+  // With a hard mask Google takes 1K and 2K only: 4K and 8K are refused with a bare 400 INVALID_ARGUMENT
+  // (self-test nb3MaskProbe, 2026-12-09), though the model offers both without a mask.
+  { id: "gemini-nano-banana-3", label: "Nano Banana 3", note: "New", ratios: R14, tiers: ["1K", "2K"], inputs: 14, hardMask: true },
   { id: "gemini-nano-banana-2.1", label: "Nano Banana 2.1", ratios: R14, tiers: ["1K", "2K", "4K"], inputs: 14 },
   // Pro bills 1K and 2K the same (1,120 tokens, checked 2026-11-07), so 1K is not offered.
   { id: "gemini-3-pro-image", label: "Nano Banana Pro", ratios: R10, tiers: ["2K", "4K"], inputs: 14 },
   { id: "gemini-3.1-flash-lite-image", label: "Nano Banana 2 Lite", note: "Fast", ratios: R14, tiers: ["1K"], inputs: 14 },
 ];
-const TIER_MULT = { "1K": 1, "2K": 2, "4K": 4, "8K": 8 };
-// 8K is capped at 8192 x 8192 pixels in all (Google's docs, 2026-12-09): wide ratios come out a little
-// under 8x their 1K size (16:9 about 10,900 x 6,100). Fulla only needs the shape right.
-const MAX_PIXELS = 8192 * 8192;
+const TIER_MULT = { "1K": 1, "2K": 2, "4K": 4 };
 
 function modelInfo(model) {
   // A model not in the catalogue (saved by an older version) gets the widest common set.
@@ -54,10 +52,7 @@ function fitSize(model, w, h, maxTier = "2K", opts = {}) {
   const info = modelInfo(model);
   const ratio = closestRatio(info.ratios, w, h, (r) => RATIOS_1K[r][0] / RATIOS_1K[r][1]);
   const [bw, bh] = RATIOS_1K[ratio];
-  const size = (t) => {
-    const k = Math.min(TIER_MULT[t], Math.sqrt(MAX_PIXELS / (bw * bh)));
-    return { width: Math.floor(bw * k), height: Math.floor(bh * k) };
-  };
+  const size = (t) => ({ width: bw * TIER_MULT[t], height: bh * TIER_MULT[t] });
   const tier = chooseTier(info.tiers, w, h, maxTier, opts, size);
   return { ...size(tier), aspectRatio: ratio, imageSize: tier };
 }
@@ -187,8 +182,6 @@ async function generateOne(req, text, imgB64, maskB64, size, extraB64) {
       host: HOST,
       cancelled: req.cancelled,
       whenCancelled: req.whenCancelled,
-      // Google asks for at least 5 minutes at 8K; Fulla's 5 minutes would cut it short.
-      timeoutMs: size.imageSize === "8K" ? 10 * 60 * 1000 : undefined,
     });
   let json;
   try {

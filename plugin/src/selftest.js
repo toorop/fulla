@@ -1313,6 +1313,43 @@ const SCENARIOS = {
     }
   },
 
+  async nb3MaskProbe() {
+    // One raw Nano Banana 3 hard-mask request at 4K with the saved Gemini key, no retries. Refused (400,
+    // not billed) as long as Google takes hard-mask edits at 1K and 2K only; if it is accepted (billed,
+    // about $0.13), Google has lifted the limit and Fulla can offer 4K again (gemini.js).
+    const apiKey = await settings.getKey("gemini");
+    expect(apiKey, "no Gemini key saved");
+    const b64 = require("./bytes").toBase64;
+    const call = async (w, h, imageSize) => {
+      const base = b64(encodePng(new Uint8Array(w * h * 3).fill(128), w, h, 3));
+      const mask = b64(encodePng(new Uint8Array(w * h).fill(255), w, h, 1));
+      const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-3:generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [
+            { text: "Fill the white area of the mask with a plain blue sky." },
+            { inline_data: { mime_type: "image/png", data: base }, image_metadata: { reference_type: "BASE_IMAGE" } },
+            { inline_data: { mime_type: "image/png", data: mask }, image_metadata: { reference_type: "MASK" } },
+          ] }],
+          generationConfig: { responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "16:9", imageSize } },
+        }),
+      });
+      const text = await res.text();
+      let summary;
+      try {
+        const j = JSON.parse(text);
+        summary = j.error ? { error: j.error } : { ok: true, finish: j.candidates && j.candidates[0] && j.candidates[0].finishReason, usage: j.usageMetadata };
+      } catch (_) {
+        summary = text.slice(0, 300);
+      }
+      return { status: res.status, ...summary };
+    };
+    // 2026-12-09, 2048x1152 base: 1K and 2K accepted; 4K and 8K refused.
+    const r = await call(2048, 1152, "4K");
+    return { "4K": r, verdict: r.status === 400 ? "still refused: keep Nano Banana 3 at 2K" : "ACCEPTED: Google lifted the limit, offer 4K again" };
+  },
+
   async geminiRaw() {
     // Raw requests with the saved Gemini key, no retries, one per image model: records exactly what
     // Google answers. Responses never contain the key; refused requests are not billed.

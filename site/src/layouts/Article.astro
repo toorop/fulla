@@ -16,6 +16,9 @@ interface Frontmatter {
 	draft?: boolean;
 	/** 'about' marks the page as a profile page; 'legal' as a plain page, without the download box. */
 	kind?: 'article' | 'about' | 'legal';
+	/** The page's own share card (in public/), and its description. */
+	ogImage?: string;
+	ogImageAlt?: string;
 }
 const { frontmatter } = Astro.props as { frontmatter: Frontmatter };
 const url = new URL(Astro.url.pathname, Astro.site).href;
@@ -41,7 +44,7 @@ const jsonLd = [
 ];
 ---
 
-<Base title={frontmatter.metaTitle ?? `${frontmatter.title} | Fulla`} description={frontmatter.description} jsonLd={jsonLd}>
+<Base title={frontmatter.metaTitle ?? `${frontmatter.title} | Fulla`} description={frontmatter.description} jsonLd={jsonLd} ogImage={frontmatter.ogImage} ogImageAlt={frontmatter.ogImageAlt}>
 	<article class="wrap article">
 		{frontmatter.draft && <p class="draft" role="note">Draft: the figures on this page are checked again before release.</p>}
 		<h1>{frontmatter.title}</h1>
@@ -72,6 +75,10 @@ const jsonLd = [
 	.prose :global(th), .prose :global(td) { text-align: left; padding: 12px 14px 12px 0; border-bottom: 1px solid var(--f-line); vertical-align: top; }
 	.prose :global(thead th) { font-size: 14px; color: var(--f-muted); font-weight: 600; }
 	.prose :global(code) { background: var(--f-field); border: 1px solid var(--f-line); border-radius: 6px; padding: 0.1em 0.45em; font-family: var(--f-sans); font-size: 0.94em; color: var(--f-ink); }
+	.prose :global(.notice) { margin: 0 0 32px; padding: 18px 20px; border: 1px solid var(--f-line); border-radius: 12px; background: #262626; }
+	.prose :global(.notice p) { margin: 0 0 14px; font-size: 17px; line-height: 1.55; color: var(--f-ink-2); }
+	.prose :global(.notice .btn) { text-decoration: none; }
+	.prose :global(.shot) { margin: 0 0 28px; }
 	.prose :global(blockquote) { margin: 24px 0; padding: 14px 20px; border-left: 2px solid var(--f-ink); background: #262626; border-radius: 0 10px 10px 0; }
 	.prose :global(blockquote p) { margin: 0; }
 	.cta { margin-top: 56px; padding: 28px; border: 1px solid var(--f-line); border-radius: 14px; background: #262626; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }

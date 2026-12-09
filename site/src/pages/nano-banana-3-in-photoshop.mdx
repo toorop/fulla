@@ -1,0 +1,68 @@
+---
+layout: ../layouts/Article.astro
+title: Nano Banana 3 in Photoshop
+metaTitle: 'Nano Banana 3 in Photoshop: generative fill with Google’s new model, today'
+description: Use Google's Nano Banana 3 for generative fill in Photoshop today, with the free Fulla plugin and your own Google key. What it changes, what it costs, how to set it up.
+updated: 2026-12-09
+ogImage: /og-nano-banana-3.jpg
+ogImageAlt: 'Nano Banana 3 in Photoshop, today, with Fulla. A wooden table, before and after a glass mug of tea is added.'
+---
+
+import Compare from '../components/Compare.astro';
+import mugBefore from '../assets/examples/nb3-mug-avant.jpg';
+import mugAfter from '../assets/examples/nb3-mug-apres.jpg';
+import { DOWNLOAD_CCX } from '../lib/download.mjs';
+
+<div class="notice">
+<p>Nano Banana 3 is in <strong>Fulla 0.1.3</strong>. Adobe Exchange still offers 0.1.2 until Adobe has reviewed the update. To use Nano Banana 3 today, get Fulla from GitHub: download the file and double-click it, and the Creative Cloud app installs it.</p>
+<a class="btn btn-solid" data-umami-event="download" data-umami-event-from="nb3" href={DOWNLOAD_CCX}>Download Fulla 0.1.3 (fulla.ccx)</a> <a class="btn btn-line" href="/docs/install/#from-github-windows-and-macos">Install from GitHub, step by step</a>
+</div>
+
+Google released Nano Banana 3, its newest image model, on 8 December 2026. You can use it for generative fill in Photoshop today with Fulla, a free plugin for Photoshop: select an area, describe what you want, and click Generate. You pay Google per image, with your own key.
+
+<div class="shot"><Compare before={mugBefore} after={mugAfter} beforeAlt="Before: a wooden kitchen table in morning light, a croissant on a plate, an empty space on the left" afterAlt="After, with Nano Banana 3: a clear glass mug of tea on the table, the tea bag seen through the glass, a warm amber glow on the wood" start={18} sizes="(min-width: 800px) 736px, 100vw" /></div>
+
+A glass mug of tea is hard to add: the glass is transparent, the tea bends the light, and both must match the room's light. This is what Nano Banana 3 made through Fulla, for about 5 cents, from this prompt:
+
+> Add a clear glass mug of hot tea standing on the desk. Thin, perfectly transparent glass with a glass handle, filled two-thirds with amber tea, the string and paper tag of a tea bag hanging over the rim, a faint wisp of steam above it. The desk and everything behind the mug show through the glass and the tea, bent and slightly magnified by refraction. Soft highlights and reflections of the room's light on the glass, a warm amber glow cast through the tea onto the desk, and a soft contact shadow, all matching the photo's light direction, perspective, focus and grain.
+
+A detailed prompt like this one helps: see [Tips](/docs/generative-fill/tips/).
+
+## What Nano Banana 3 changes for generative fill
+
+- **A real mask.** The earlier Nano Banana models get the selection as a second picture and are asked to change only its white area; they sometimes redraw a little around it. Nano Banana 3 takes the selection as a mask, so it knows exactly which pixels to change. Fulla still keeps every pixel outside your selection, as with every model.
+- **The same price as Nano Banana 2.1**: about 5 cents a run at 1K, in our first tests on 9 December 2026 (the image itself, plus what Fulla sends and the model's thinking).
+- **Up to 8 [reference images](/docs/generative-fill/reference-images/)**, as with the other Nano Banana models in Fulla.
+- **Up to 8K.** Auto picks 1K, 2K or 4K from the size of your selection; choose 8K yourself for print or a very large area. See [Resolution](/docs/generative-fill/resolution/).
+
+Nano Banana 3 can also split a picture into layers and make transparent backgrounds. Fulla doesn't use these yet: it stays a generative fill, close to Photoshop's own.
+
+## Is it in Photoshop's own generative fill?
+
+Not yet. On 9 December 2026, Photoshop's generative fill offers Nano Banana 2 and Nano Banana Pro as partner models, paid in [generative credits](/photoshop-generative-credits/). Google says Nano Banana 3 is rolling out in Adobe's tools; when it reaches Photoshop, it will be paid in credits there too.
+
+## Set up Nano Banana 3 in Photoshop
+
+1. Install Fulla 0.1.3 or later in Photoshop 27.11 or later: [from GitHub](/docs/install/#from-github-windows-and-macos) for now, as Adobe Exchange still has 0.1.2.
+2. Create a key in [Google AI Studio](https://aistudio.google.com/apikey) and turn on billing for its project: Nano Banana 3 has no free tier.
+3. Open **Plugins > Fulla**, click **Add a key** under Google (Gemini API) and paste the key. See [First run](/docs/first-run/).
+4. Nano Banana 3 is selected for Google. Select an area, describe what you want, and click **Generate**.
+
+Fulla shows the cost of each run in dollars, from what Google reports.
+
+## With OpenRouter
+
+OpenRouter, the easiest way to connect Fulla, doesn't offer Nano Banana 3 yet. Fulla will add it there when it does. Until then, OpenRouter's Nano Banana 2.1 remains our recommended model; see [Models](/docs/models/).
+
+## Prices
+
+| Resolution | Nano Banana 3 with a Google key (the image alone) | Photoshop's generative fill |
+| --- | --- | --- |
+| 1K | about $0.034 | Nano Banana 3 not offered yet |
+| 2K | about $0.05 | Nano Banana 3 not offered yet |
+| 4K | about $0.11 | Nano Banana 3 not offered yet |
+| 8K | about $0.34 | Nano Banana 3 not offered yet |
+
+Google's prices for Nano Banana 3, checked on 9 December 2026: $30 per million output image tokens, 1,120 tokens for a 1K image, 1,680 for 2K, 3,780 for 4K, 11,340 for 8K. Google also bills the pictures Fulla sends and the model's thinking, about 1 to 2 cents more per run in our tests. See [What it costs](/docs/generative-fill/cost/).
+
+Fulla is not affiliated with Adobe or Google. Nano Banana and Gemini are trademarks of Google; Adobe and Photoshop are trademarks of Adobe.

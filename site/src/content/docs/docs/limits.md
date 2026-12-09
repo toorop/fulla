@@ -31,7 +31,7 @@ Now and then a model redraws the whole picture it was sent, not only the area to
 
 ## Colour profiles
 
-Colours match your document only when Photoshop keeps embedded profiles, one setting to check once. A generated area holds only colours sRGB can show, at 8 bits per channel, and a result sent back as WebP gets no colour profile yet (it hasn't happened with the current models). [Colours](/docs/colours/) explains the setting and what each of these means for your photo.
+Colours match your document only when Adobe Photoshop keeps embedded profiles, one setting to check once. A generated area holds only colours sRGB can show, at 8 bits per channel, and a result sent back as WebP gets no colour profile yet (it hasn't happened with the current models). [Colours](/docs/colours/) explains the setting and what each of these means for your photo.
 
 ## Some models see less of the photo
 

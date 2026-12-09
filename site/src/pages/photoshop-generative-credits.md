@@ -6,7 +6,7 @@ description: How many generative credits a Photoshop generative fill uses, per m
 updated: 2026-11-16
 ---
 
-Photoshop's generative fill is paid in generative credits. A fill uses 1 to 40 credits depending on the model and the size, plans include a monthly allowance that doesn't carry over, and extra credits are sold as monthly add-ons. At the smallest add-on, a credit is worth about half a cent, so a Nano Banana 2 fill costs about $0.10, if you use every credit you pay for.
+Adobe Photoshop's generative fill is paid in generative credits. A fill uses 1 to 40 credits depending on the model and the size, plans include a monthly allowance that doesn't carry over, and extra credits are sold as monthly add-ons. At the smallest add-on, a credit is worth about half a cent, so a Nano Banana 2 fill costs about $0.10, if you use every credit you pay for.
 
 ## How many credits does a generative fill use?
 
@@ -68,4 +68,4 @@ With [Fulla](/), a free plugin, you pay the AI service you connect per image, wi
 - Fstoppers, [Adobe's new AI credit cost preview in Photoshop](https://fstoppers.com/education/adobes-new-ai-credit-cost-preview-photoshop-what-need-know-902663) (27 May 2026).
 - Adobe Community, [monthly credits of the Photography 20 GB plan](https://community.adobe.com/t5/adobe-firefly-discussions/monthly-generative-credits-for-photoshop-20gb-plan/m-p/15301453) (May 2025).
 
-Fulla is not affiliated with Adobe. Adobe and Photoshop are trademarks of Adobe.
+Fulla is not affiliated with Adobe. Adobe, Creative Cloud, Firefly, and Photoshop are either registered trademarks or trademarks of Adobe in the United States and/or other countries.

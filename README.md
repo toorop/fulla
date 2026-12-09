@@ -5,9 +5,9 @@
 [![MIT licence](https://img.shields.io/github/license/toorop/fulla?label=licence)](LICENSE)
 [![Website](https://img.shields.io/badge/docs-fulla.dppst.com-7aa7ff)](https://fulla.dppst.com)
 
-**Generative fill in Photoshop. Pay only for the images you make.**
+**Generative fill in Adobe Photoshop. Pay only for the images you make.**
 
-Fulla is a free plugin for Photoshop. Select an area, say what you want, click Generate: just like Photoshop's own generative fill, with your own account at an AI service (OpenRouter, Google or OpenAI). From about 5 cents an image, no subscription, no credits.
+Fulla is a free plugin for Adobe Photoshop. Select an area, say what you want, click Generate: just like Photoshop's own generative fill, with your own account at an AI service (OpenRouter, Google or OpenAI). From about 5 cents an image, no subscription, no credits.
 
 ![A pier at low tide, before and after a moored boat is removed with Fulla](site/public/og.jpg)
 

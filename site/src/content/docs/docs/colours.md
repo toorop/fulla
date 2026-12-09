@@ -9,7 +9,7 @@ head:
     attrs: { property: og:title, content: "Colour matching and profiles for generative fill in Photoshop | Fulla" }
 ---
 
-Two things usually give a fill away: tones that drift from the photo around it, and colours read in the wrong profile. Fulla handles both after every run, with ordinary Photoshop layers you can check and adjust.
+Two things usually give a fill away: tones that drift from the photo around it, and colours read in the wrong profile. Fulla handles both after every run, with ordinary Adobe Photoshop layers you can check and adjust.
 
 ## Tones matched to your photo
 

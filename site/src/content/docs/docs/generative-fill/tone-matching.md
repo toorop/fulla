@@ -16,6 +16,6 @@ Models often shift the colours of what they return, over the whole picture or in
 
 ## Adjust or turn it off
 
-Both are ordinary Photoshop items: hide the filter or the layer to compare, open the filter to adjust the curves, or paint on the tone fix layer (mid-grey changes nothing). Nothing is added when the tones already match. Each variation you pick gets its own correction.
+Both are ordinary Adobe Photoshop items: hide the filter or the layer to compare, open the filter to adjust the curves, or paint on the tone fix layer (mid-grey changes nothing). Nothing is added when the tones already match. Each variation you pick gets its own correction.
 
 For colours to match in documents that aren't sRGB, Photoshop must keep embedded profiles: see [Colours](/docs/colours/).

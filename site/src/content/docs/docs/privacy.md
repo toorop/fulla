@@ -4,12 +4,12 @@ description: Where your photos and keys go with Fulla. No Fulla server; keys sta
 # Tab and share title, richer than the page heading for search results.
 head:
   - tag: title
-    content: "Privacy and security of the Fulla plugin for Photoshop and its website"
+    content: "Privacy and security of the Fulla plugin for Adobe Photoshop and its website"
   - tag: meta
-    attrs: { property: og:title, content: "Privacy and security of the Fulla plugin for Photoshop and its website" }
+    attrs: { property: og:title, content: "Privacy and security of the Fulla plugin for Adobe Photoshop and its website" }
 ---
 
-Fulla hosts nothing. Your photo goes from Photoshop straight to the AI service you chose, and nowhere else.
+Fulla hosts nothing. Your photo goes from Adobe Photoshop straight to the AI service you chose, and nowhere else.
 
 ## What is sent
 

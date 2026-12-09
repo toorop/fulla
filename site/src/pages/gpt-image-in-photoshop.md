@@ -6,7 +6,7 @@ description: Use OpenAI's GPT Image models for generative fill in Photoshop with
 updated: 2026-11-13
 ---
 
-GPT Image is OpenAI's family of image models. With Fulla, a free plugin for Photoshop, you can use them for generative fill: select an area, describe what you want, and click Generate. You pay per image, through OpenRouter or with your own OpenAI key.
+GPT Image is OpenAI's family of image models. With Fulla, a free plugin for Adobe Photoshop, you can use them for generative fill: select an area, describe what you want, and click Generate. You pay per image, through OpenRouter or with your own OpenAI key.
 
 ## Which GPT Image models does Fulla offer?
 
@@ -29,4 +29,4 @@ OpenAI models make images up to 2K. Fulla's recommended model stays Nano Banana 
 
 With an OpenAI key, your account needs credits, and OpenAI image models may need your organization verified.
 
-Fulla is not affiliated with OpenAI or Adobe. GPT Image is a trademark of OpenAI; Adobe and Photoshop are trademarks of Adobe.
+Fulla is not affiliated with OpenAI or Adobe. GPT Image is a trademark of OpenAI; Adobe and Photoshop are either registered trademarks or trademarks of Adobe in the United States and/or other countries.

@@ -6,7 +6,7 @@ updated: 2026-11-16
 kind: legal
 ---
 
-These terms apply to the Fulla plugin for Photoshop and to this website. By using either, you accept them.
+These terms apply to the Fulla plugin for Adobe Photoshop and to this website. By using either, you accept them.
 
 ## What Fulla is
 

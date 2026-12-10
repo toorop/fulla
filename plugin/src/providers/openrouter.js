@@ -20,6 +20,8 @@ const QWEN_RATIOS = ["1:1", "1:2", "2:1", "1:4", "4:1", "2:3", "3:2", "3:4", "4:
 const OPENAI_RATIOS = ["1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16", "21:9"];
 // Checked 2026-11-14.
 const SEEDREAM_RATIOS = ["1:1", "1:2", "2:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "9:19.5", "19.5:9", "9:20", "20:9", "9:21", "21:9"];
+// Checked 2026-12-10.
+const FLUX_RATIOS = ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2", "9:21"];
 const MINIMAX_RATIOS = ["1:1", "1:2", "1:3", "2:1", "2:3", "3:1", "2.35:1", "3:2", "3:4", "4:3", "4:5", "5:2", "5:4", "5:7", "7:5", "9:16", "16:9", "9:19.5", "19.5:9", "9:20", "20:9", "9:21", "21:9"];
 
 // Catalogue: models Fulla offers through OpenRouter. maxN = variations per request (1 = one request
@@ -28,6 +30,8 @@ const MINIMAX_RATIOS = ["1:1", "1:2", "1:3", "2:1", "2:3", "3:1", "2.35:1", "3:2
 // photo is left out when there are reference images, or the model would have room for none or one.
 const MODELS = [
   { id: "google/gemini-nano-banana-2.1", label: "Nano Banana 2.1", note: "Recommended", ratios: GEMINI_RATIOS, tiers: ["1K", "2K", "4K"], maxN: 1, inputs: 14 },
+  // Checked 2026-12-10: no 8K and no mask parameter here (the mask stays a hint, as for 2.1); same price as 2.1.
+  { id: "google/gemini-nano-banana-3", label: "Nano Banana 3", note: "New", ratios: GEMINI_RATIOS, tiers: ["1K", "2K", "4K"], maxN: 1, inputs: 14 },
   // Pro bills 1K and 2K the same, so 1K is not offered; Qwen always renders 2K (1K is a downscale, same price).
   { id: "google/gemini-3-pro-image", label: "Nano Banana Pro", ratios: GEMINI_PRO_RATIOS, tiers: ["2K", "4K"], maxN: 1, inputs: 14 },
   { id: "qwen/qwen-image-3", label: "Qwen Image 3", ratios: QWEN_RATIOS, tiers: ["2K"], maxN: 6, inputs: 3, dropScene: true },
@@ -35,8 +39,10 @@ const MODELS = [
   // Kept after trial (2026-11-15): Seedream very good, MiniMax good and cheaper. Seedream also has a 1.5K tier.
   { id: "minimax/minimax-h3-image", label: "MiniMax H3 Image", ratios: MINIMAX_RATIOS, tiers: ["1K", "2K", "4K"], maxN: 4, png: true, inputs: 16 },
   { id: "bytedance-seed/seedream-5-5", label: "Seedream 5.5", ratios: SEEDREAM_RATIOS, tiers: ["1K", "2K"], maxN: 1, png: true, inputs: 10 },
+  // Added 2026-12-10 for trial. Also offers 1.5K, 2.5K and 3.5K; "high" quality costs a cent more at 2K
+  // ($0.03 instead of $0.02), $0.14 instead of $0.055 at 4K.
+  { id: "black-forest-labs/flux-3-1-image", label: "FLUX 3.1", note: "New", ratios: FLUX_RATIOS, tiers: ["1K", "2K", "4K"], maxN: 1, png: true, quality: "high", inputs: 10 },
   { id: "openai/gpt-image-2.6-sunburst", label: "GPT Image 2.6 Sunburst", ratios: OPENAI_RATIOS, tiers: ["1K", "2K"], maxN: 4, noResolution: true, png: true, inputs: 16 },
-  { id: "openai/gpt-image-2.5-sunburst", label: "GPT Image 2.5 Sunburst", ratios: OPENAI_RATIOS, tiers: ["1K", "2K"], maxN: 4, noResolution: true, png: true, inputs: 16 },
 ];
 const TIER_SIDE = { "1K": 1024, "2K": 2048, "4K": 4096 }; // about this many pixels squared per tier
 
@@ -173,6 +179,7 @@ async function generate(req) {
     ...(info.noResolution ? {} : { resolution: size.imageSize }),
     aspect_ratio: size.aspectRatio,
     ...(info.png ? { output_format: "png" } : {}),
+    ...(info.quality ? { quality: info.quality } : {}),
     n: count,
   });
   if (n <= info.maxN) return request(req, body(n));

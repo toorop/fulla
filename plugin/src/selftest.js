@@ -1385,7 +1385,7 @@ const SCENARIOS = {
     const w = 64, h = 64;
     const b64 = require("./bytes").toBase64(encodePng(new Uint8Array(w * h * 3).fill(128), w, h, 3));
     const out = {};
-    for (const model of ["gpt-image-2.5-sunburst", "gpt-image-2"]) {
+    for (const model of ["gpt-image-2.6-sunburst"]) {
       const res = await fetch("https://api.openai.com/v1/images/edits", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
@@ -1610,7 +1610,7 @@ const SCENARIOS = {
     // Free: an invalid key is rejected before any image is generated.
     const w = 64, h = 64;
     try {
-      await openai.generate({ fetch: (u, i) => fetch(u, i), apiKey: "sk-fulla-selftest-invalid", model: "gpt-image-2", image: { rgb: new Uint8Array(w * h * 3), width: w, height: h }, mask: new Uint8Array(w * h).fill(255), task: "test", n: 1, target: { width: 1024, height: 1024 } });
+      await openai.generate({ fetch: (u, i) => fetch(u, i), apiKey: "sk-fulla-selftest-invalid", model: "gpt-image-2.6-sunburst", image: { rgb: new Uint8Array(w * h * 3), width: w, height: h }, mask: new Uint8Array(w * h).fill(255), task: "test", n: 1, target: { width: 1024, height: 1024 } });
     } catch (e) {
       expect(e.status === 401 && /rejected the API key/.test(e.message), `unexpected: ${e.status} ${e.message} ${e.detail || ""}`);
       return { status: e.status, message: e.message };

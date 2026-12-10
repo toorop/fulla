@@ -92,13 +92,13 @@ test("openai fitSize obeys every documented rule across aspects and tiers", () =
 
 test("openai sends a JSON edit with image, inverted alpha mask, size, n", async () => {
   const fetch = fakeFetch(() => ({ json: { data: [{ b64_json: toBase64(tinyPng()) }, { b64_json: toBase64(tinyPng()) }] } }));
-  const out = await openai.generate(req({ fetch, model: "gpt-image-2.5-sunburst", quality: "high" }));
+  const out = await openai.generate(req({ fetch, model: "gpt-image-2.6-sunburst", quality: "high" }));
   assert.equal(out.length, 2);
   assert.equal(out[0].mime, "image/png");
   const { url, init, body } = fetch.calls[0];
   assert.equal(url, "https://api.openai.com/v1/images/edits");
   assert.equal(init.headers.Authorization, "Bearer sk-test");
-  assert.equal(body.model, "gpt-image-2.5-sunburst");
+  assert.equal(body.model, "gpt-image-2.6-sunburst");
   assert.equal(body.n, 2);
   assert.equal(body.size, "1536x768");
   assert.equal(body.quality, "high");
@@ -111,7 +111,7 @@ test("openai sends a JSON edit with image, inverted alpha mask, size, n", async 
   assert.equal(mask.alpha(5, 10), 255, "unselected pixel is opaque (keep)");
   // At most 4 variations per request, like the other providers.
   const many = fakeFetch(() => ({ json: { data: [{ b64_json: toBase64(tinyPng()) }] } }));
-  await openai.generate(req({ fetch: many, model: "gpt-image-2", n: 9 }));
+  await openai.generate(req({ fetch: many, model: "gpt-image-2.6-sunburst", n: 9 }));
   assert.equal(many.calls[0].body.n, 4);
 });
 
@@ -127,12 +127,12 @@ test("openai maps errors to plain messages and retries transient ones", async ()
   ];
   for (const [status, json, re] of cases) {
     const fetch = fakeFetch(() => ({ status, json }));
-    await assert.rejects(openai.generate(req({ fetch, model: "gpt-image-2" })), re);
+    await assert.rejects(openai.generate(req({ fetch, model: "gpt-image-2.6-sunburst" })), re);
     assert.equal(fetch.calls.length, 1, `no retry for ${status}`);
   }
   // 503 then success
   const fetch = fakeFetch((u, i, n) => (n === 1 ? { status: 503, json: { error: { message: "busy" } }, headers: { "retry-after": "0.01" } } : { json: { data: [{ b64_json: toBase64(tinyPng()) }] } }));
-  const out = await openai.generate(req({ fetch, model: "gpt-image-2" }));
+  const out = await openai.generate(req({ fetch, model: "gpt-image-2.6-sunburst" }));
   assert.equal(out.length, 1);
   assert.equal(fetch.calls.length, 2);
   await assert.rejects(openai.generate(req({ fetch, model: "x", apiKey: "" })), /Add your OpenAI API key/);
@@ -180,6 +180,11 @@ test("openrouter sends image + mask as references, sizes by ratio and tier, repo
   await openrouter.generate(req({ fetch: o, model: "openai/gpt-image-2.6-sunburst", target: openrouter.fitSize("openai/gpt-image-2.6-sunburst", 1500, 1000, "2K"), n: 2 }));
   assert.equal(o.calls.length, 1);
   assert.deepEqual([o.calls[0].body.aspect_ratio, o.calls[0].body.output_format, "resolution" in o.calls[0].body], ["3:2", "png", false]);
+
+  // FLUX 3.1: asked for its high quality and PNG.
+  const f = fakeFetch(() => orOk(1));
+  await openrouter.generate(req({ fetch: f, model: "black-forest-labs/flux-3-1-image", target: openrouter.fitSize("black-forest-labs/flux-3-1-image", 1400, 1000, "2K"), n: 1 }));
+  assert.deepEqual([f.calls[0].body.quality, f.calls[0].body.output_format, f.calls[0].body.resolution, f.calls[0].body.aspect_ratio], ["high", "png", "2K", "7:5"]);
 });
 
 test("openrouter maps errors to plain messages; failed generations are retried", async () => {
@@ -231,7 +236,7 @@ test("checkKey: one free GET per provider with the key; refused keys and network
 test("only refusals that cost nothing are retried (429, 502, 503); a network failure, 408, 500 or 504 sends one request", async () => {
   const runs = [
     [openrouter, { model: "google/gemini-nano-banana-2.1", target: openrouter.fitSize("google/gemini-nano-banana-2.1", 1024, 1024, "1K") }, orOk(1), [408, 500, 504]],
-    [openai, { model: "gpt-image-2" }, { json: { data: [{ b64_json: toBase64(tinyPng()) }] } }, [500, 504]],
+    [openai, { model: "gpt-image-2.6-sunburst" }, { json: { data: [{ b64_json: toBase64(tinyPng()) }] } }, [500, 504]],
     [gemini, { model: "gemini-nano-banana-2.1", target: gemini.fitSize("gemini-nano-banana-2.1", 1024, 1024, "1K") }, geminiOk(4), [500, 504]],
   ];
   const fail = (status) => ({ status, json: { error: { code: status, message: "trouble" } }, headers: { "retry-after": "0.01" } });
@@ -578,13 +583,13 @@ test("openai reads usage once per reply, even when output details come back zero
 
   const fetch = fakeFetch(() => ({ json: { data: [{ b64_json: toBase64(tinyPng()) }, { b64_json: toBase64(tinyPng()) }], usage } }));
   const seen = [];
-  await openai.generate(req({ fetch, model: "gpt-image-2.5-sunburst", onUsage: (u) => seen.push(u) }));
+  await openai.generate(req({ fetch, model: "gpt-image-2.6-sunburst", onUsage: (u) => seen.push(u) }));
   assert.equal(seen.length, 1, "one reply for all variations");
   assert.equal(seen[0].total, 5410);
   // billed reply without an image is still reported
   const empty = fakeFetch(() => ({ json: { data: [], usage } }));
   const seen2 = [];
-  await assert.rejects(openai.generate(req({ fetch: empty, model: "gpt-image-2", onUsage: (u) => seen2.push(u) })), /no image/);
+  await assert.rejects(openai.generate(req({ fetch: empty, model: "gpt-image-2.6-sunburst", onUsage: (u) => seen2.push(u) })), /no image/);
   assert.equal(seen2.length, 1);
 });
 
@@ -645,6 +650,7 @@ test("Cancel drops the request in flight at once, also during a retry wait; a re
 test("sizes: Auto takes the smallest size that covers the area, at least about twice it (1K for a small one, else 2K), up to 4K (2K at OpenAI), a chosen size is used as is, and only real choices are offered", async () => {
   // What the options sheet offers: same-price sizes dropped, fixed-size models offer nothing to choose.
   assert.deepEqual(openrouter.resolutions("google/gemini-nano-banana-2.1"), ["1K", "2K", "4K"]);
+  assert.deepEqual(openrouter.resolutions("google/gemini-nano-banana-3"), ["1K", "2K", "4K"], "Nano Banana 3 has no 8K on OpenRouter");
   assert.deepEqual(openrouter.resolutions("google/gemini-3-pro-image"), ["2K", "4K"], "Pro bills 1K like 2K");
   assert.deepEqual(gemini.resolutions("gemini-3-pro-image"), ["2K", "4K"]);
   assert.deepEqual(openrouter.resolutions("qwen/qwen-image-3"), ["2K"], "Qwen always renders 2K");
@@ -668,15 +674,15 @@ test("sizes: Auto takes the smallest size that covers the area, at least about t
   assert.equal((await sizeFor(gemini, "gemini-nano-banana-2.1", "auto", 2400, 2400)).imageSize, "4K", "Auto goes up to 4K for a large area");
   assert.equal((await sizeFor(openrouter, "google/gemini-3-pro-image", "auto", 2400, 2400)).imageSize, "4K");
   assert.equal((await sizeFor(gemini, "gemini-nano-banana-3", "auto", 2400, 2400)).imageSize, "2K", "Nano Banana 3's Auto stays at 2K, where it takes the real mask");
-  const os = await sizeFor(openai, "gpt-image-2", "auto");
+  const os = await sizeFor(openai, "gpt-image-2.6-sunburst", "auto");
   assert.ok(os.width * os.height > 1024 * 1024, `OpenAI's Auto also asks 2K when 1K is less than twice the area, got ${os.width}x${os.height}`);
-  const ss = await sizeFor(openai, "gpt-image-2", "auto", 240, 240);
+  const ss = await sizeFor(openai, "gpt-image-2.6-sunburst", "auto", 240, 240);
   assert.ok(ss.width * ss.height <= 1024 * 1024, `OpenAI's Auto asks 1K for a small area, got ${ss.width}x${ss.height}`);
-  const oa = await sizeFor(openai, "gpt-image-2", "auto", 2400, 2400);
+  const oa = await sizeFor(openai, "gpt-image-2.6-sunburst", "auto", 2400, 2400);
   assert.ok(oa.width * oa.height <= 2560 * 1440, `OpenAI's Auto stays within 2K (above is experimental), got ${oa.width}x${oa.height}`);
   assert.equal((await sizeFor(gemini, "gemini-nano-banana-2.1", "4K")).imageSize, "4K", "a chosen size is used even for a small selection");
   assert.equal((await sizeFor(gemini, "gemini-3-pro-image", "auto", 240, 240)).imageSize, "2K", "Pro never asks for 1K");
-  const o = await sizeFor(openai, "gpt-image-2", "4K");
+  const o = await sizeFor(openai, "gpt-image-2.6-sunburst", "4K");
   assert.ok(o.width * o.height > 2560 * 1440, `OpenAI 4K asks for 4K pixels, got ${o.width}x${o.height}`);
 });
 
@@ -692,7 +698,7 @@ test("scene reference: the whole photo, reduced, goes along as one more image, n
   assert.equal(parts.filter((p) => p.inline_data).length, 3);
   assert.match(parts[0].text, /Image 3 is the whole photograph/);
   const oa = fakeFetch(() => ({ json: { data: [{ b64_json: toBase64(tinyPng()) }] } }));
-  await openai.generate(req({ fetch: oa, model: "gpt-image-2", n: 1, scene }));
+  await openai.generate(req({ fetch: oa, model: "gpt-image-2.6-sunburst", n: 1, scene }));
   assert.equal(oa.calls[0].body.images.length, 2, "the mask applies to the first; the second is the whole photo");
   assert.match(oa.calls[0].body.prompt, /The second image is the whole photograph/);
   // Without a scene, requests stay as they were.
@@ -723,7 +729,7 @@ test("reference images follow the picture, mask and whole photo, named ref N in 
   assert.equal(parts.filter((p) => p.inline_data).length, 4);
   assert.match(parts[0].text, /Image 4 is a reference image supplied by the user, called ref 1/);
   const oa = fakeFetch(() => ({ json: { data: [{ b64_json: toBase64(tinyPng()) }] } }));
-  await openai.generate(req({ fetch: oa, model: "gpt-image-2", n: 1, refs: [ref(1), ref(4), ref(5)] }));
+  await openai.generate(req({ fetch: oa, model: "gpt-image-2.6-sunburst", n: 1, refs: [ref(1), ref(4), ref(5)] }));
   assert.equal(oa.calls[0].body.images.length, 4);
   assert.match(oa.calls[0].body.prompt, /The second, third and fourth images are reference images supplied by the user, called ref 1, ref 4 and ref 5 in the request/);
   // An empty prompt with references uses them, without saying how; without, it removes what is there.

@@ -22,7 +22,7 @@ Fulla is a free plugin for Adobe Photoshop. Select an area, say what you want, c
 - **No server.** Fulla talks to the AI service you chose, directly. Your keys stay on your computer.
 - **Free and open source**, MIT.
 
-Models: Nano Banana 2.1 (recommended), Nano Banana 3 (new, with a Google key), Nano Banana Pro, GPT Image, Qwen Image, through OpenRouter (one account for all, a few clicks from the panel) or your own Google or OpenAI key. See [Models](https://fulla.dppst.com/docs/models/).
+Models: Nano Banana 2.1 (recommended), Nano Banana 3 (new), Nano Banana Pro, FLUX 3.1, Seedream, GPT Image, Qwen Image, through OpenRouter (one account for all, a few clicks from the panel) or your own Google or OpenAI key. See [Models](https://fulla.dppst.com/docs/models/).
 
 ## Install
 

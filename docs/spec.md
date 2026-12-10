@@ -28,7 +28,7 @@ Three phases, so Photoshop is never locked during the network call:
 | | OpenAI | Gemini |
 |---|---|---|
 | Endpoint | `POST /v1/images/edits` (JSON body) | `POST /v1beta/models/{model}:generateContent` |
-| Default model | `gpt-image-2.5-sunburst` | `gemini-nano-banana-2.1` |
+| Default model | `gpt-image-2.6-sunburst` | `gemini-nano-banana-2.1` |
 | Mask | PNG alpha mask, transparent = edit | Second image, white = edit (a hint only; a real mask for Nano Banana 3) |
 | Output size | Any WxH, multiples of 16, ratio 1:3-3:1, capped by the Resolution setting | 14 fixed ratios x 1K/2K/4K via `imageConfig` |
 | Variations | `n` in one call | Parallel calls |

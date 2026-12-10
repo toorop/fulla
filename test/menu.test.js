@@ -20,11 +20,11 @@ test("menu search keeps items matching every word, in label or group, any case, 
 test("model menu lists only providers with a key, in registry order, and checks the model in use", () => {
   const { modelMenuItems } = require("../plugin/src/menu");
   const { PROVIDERS } = require("../plugin/src/providers/index");
-  const items = modelMenuItems(PROVIDERS, { openrouter: true, openai: true }, { provider: "openai", model: "gpt-image-2.5-flare" });
+  const items = modelMenuItems(PROVIDERS, { openrouter: true, openai: true }, { provider: "openai", model: "gpt-image-2.6-sunburst" });
   assert.deepEqual([...new Set(items.map((it) => it.group))], ["OpenRouter", "OpenAI"]);
-  assert.deepEqual(items.filter((it) => it.checked).map((it) => it.label), ["GPT Image 2.5 Flare"]);
-  // Names carry no "(...)" notes; the notes are separate and limited to Recommended and Fast.
-  assert.ok(items.every((it) => !/\(/.test(it.label) && ["", "Recommended", "Fast"].includes(it.note)));
+  assert.deepEqual(items.filter((it) => it.checked).map((it) => `${it.label} · ${it.group}`), ["GPT Image 2.6 Sunburst · OpenAI"]);
+  // Names carry no "(...)" notes; the notes are separate and limited to Recommended, Fast and New.
+  assert.ok(items.every((it) => !/\(/.test(it.label) && ["", "Recommended", "Fast", "New"].includes(it.note)));
   assert.deepEqual(items.filter((it) => it.note === "Recommended").map((it) => `${it.label} · ${it.group}`), ["Nano Banana 2.1 · OpenRouter"]);
   assert.deepEqual(modelMenuItems(PROVIDERS, {}, { provider: "openrouter", model: "x" }), []);
   // The model button shows the provider as a short badge; each one is distinct.

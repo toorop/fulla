@@ -14,13 +14,13 @@ Adobe offers Nano Banana 2 and Nano Banana Pro as partner models in Photoshop's 
 
 ## With Fulla
 
-Fulla is a free, open-source plugin for Adobe Photoshop. Its recommended model is **Nano Banana 2.1**, a newer version than the Nano Banana 2 in Photoshop's generative fill; it also offers **Nano Banana Pro** and, with a Google key, **Nano Banana 3**, Google's newest, and **Nano Banana 2 Lite**. You pay per image, about 5 cents for Nano Banana 2.1 at 1K or 2K, and see the cost of each run in dollars.
+Fulla is a free, open-source plugin for Adobe Photoshop. Its recommended model is **Nano Banana 2.1**, a newer version than the Nano Banana 2 in Photoshop's generative fill; it also offers **Nano Banana 3**, Google's newest, **Nano Banana Pro** and, with a Google key, **Nano Banana 2 Lite**. You pay per image, about 5 cents for Nano Banana 2.1 at 1K or 2K, and see the cost of each run in dollars.
 
 | Model in Fulla | Through OpenRouter | With a Google key |
 | --- | --- | --- |
 | Nano Banana 2.1 (recommended) | Yes | Yes |
 | Nano Banana Pro | Yes | Yes |
-| Nano Banana 3 (new, see [Nano Banana 3 in Photoshop](/nano-banana-3-in-photoshop/)) | Not yet | Yes |
+| Nano Banana 3 (new, see [Nano Banana 3 in Photoshop](/nano-banana-3-in-photoshop/)) | Yes, up to 4K, without the real mask | Yes |
 | Nano Banana 2 Lite | No | Yes |
 
 ## Set up Nano Banana in Photoshop with Fulla

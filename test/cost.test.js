@@ -10,7 +10,7 @@ test("every listed model has a price, unless its provider reports the billed amo
   for (const p of PROVIDERS) if (!p.reportsCost) for (const m of p.models) assert.ok(PRICES[m.id], `${p.id} ${m.id} missing from cost.js`);
   // A reported amount wins over any price table, for known and unknown models alike.
   assert.equal(estimateCost("unknown-model", usage({ outputImage: 1000, cost: 0.0412 })), 0.0412);
-  assert.equal(estimateCost("gpt-image-2", usage({ outputImage: 1000, cost: 0 })), 0);
+  assert.equal(estimateCost("gpt-image-2.6-sunburst", usage({ outputImage: 1000, cost: 0 })), 0);
 });
 
 test("cost matches the providers' own per-image figures", () => {
@@ -18,16 +18,16 @@ test("cost matches the providers' own per-image figures", () => {
   assert.ok(Math.abs(estimateCost("gemini-nano-banana-2.1", usage({ outputImage: 1120 })) - 0.0336) < 1e-9);
   // Input and output together, text and image priced apart (OpenAI).
   const u = usage({ inputText: 100, inputImage: 1000, outputImage: 2000 });
-  assert.ok(Math.abs(estimateCost("gpt-image-2.5-sunburst", u) - (100 * 5 + 1000 * 8 + 2000 * 30) / 1e6) < 1e-12);
+  assert.ok(Math.abs(estimateCost("gpt-image-2.6-sunburst", u) - (100 * 5 + 1000 * 8 + 2000 * 30) / 1e6) < 1e-12);
   // No text output price listed: falls back to the image output price.
-  assert.ok(Math.abs(estimateCost("gpt-image-2", usage({ outputText: 10 })) - (10 * 30) / 1e6) < 1e-12);
+  assert.ok(Math.abs(estimateCost("gpt-image-2.6-sunburst", usage({ outputText: 10 })) - (10 * 30) / 1e6) < 1e-12);
   // Gemini thinking tokens are billed as text output.
   assert.ok(Math.abs(estimateCost("gemini-3-pro-image", usage({ outputText: 1000 })) - 0.012) < 1e-12);
 });
 
 test("unknown models and missing usage have no price", () => {
   assert.equal(estimateCost("unknown-model", usage({ outputImage: 1000 })), null);
-  assert.equal(estimateCost("gpt-image-2", null), null);
+  assert.equal(estimateCost("gpt-image-2.6-sunburst", null), null);
 });
 
 test("usage adds up, starting from nothing", () => {
@@ -53,11 +53,11 @@ test("spend: an amount the provider billed shows as is; any estimate in it bring
   assert.equal(spendText(billed), "$0.117 · 11,125 tokens");
   assert.equal(spendAmount(billed), "$0.117");
   const mixed = newSpend();
-  addSpend(mixed, "gpt-image-2", usage({ outputImage: 1000, total: 1000 }));
+  addSpend(mixed, "gpt-image-2.6-sunburst", usage({ outputImage: 1000, total: 1000 }));
   addSpend(mixed, "openai/gpt-image-2.6-sunburst", usage({ total: 10, cost: 0.1 }));
   assert.equal(spendAmount(mixed), "≈ $0.130", "estimate + billed: still an estimate");
   const unknown = newSpend();
-  addSpend(unknown, "gpt-image-2", usage({ outputImage: 1000, total: 1000 }));
+  addSpend(unknown, "gpt-image-2.6-sunburst", usage({ outputImage: 1000, total: 1000 }));
   addSpend(unknown, "no-such-model", usage({ total: 7 }));
   assert.equal(spendText(unknown), "≈ $0.030 · 1,007 tokens (some replies not priced)");
   assert.equal(spendAmount(newSpend()), "0 tokens");

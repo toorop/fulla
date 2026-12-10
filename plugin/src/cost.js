@@ -6,17 +6,15 @@
 // Gemini: ai.google.dev/gemini-api/docs/pricing (last updated 2026-10-27, checked 2026-10-27;
 //   Nano Banana 3 checked 2026-12-09: same prices as Nano Banana 2.1).
 //   Image input costs the same as text input; thinking tokens are billed as text output.
-// OpenAI: developers.openai.com/api/docs/pricing (checked 2026-10-27). No text output price is listed
-//   for GPT Image 2 and 2.5, so text output falls back to the image output price.
+// OpenAI: developers.openai.com/api/docs/pricing (checked 2026-12-10). No text output price is listed
+//   for GPT Image, so text output falls back to the image output price.
 // Cached input is cheaper but not counted here, so the estimate errs high.
 const PRICES = {
   "gemini-nano-banana-3": { inputText: 1.5, inputImage: 1.5, outputText: 7.5, outputImage: 30 },
   "gemini-nano-banana-2.1": { inputText: 1.5, inputImage: 1.5, outputText: 7.5, outputImage: 30 },
   "gemini-3-pro-image": { inputText: 2, inputImage: 2, outputText: 12, outputImage: 120 },
   "gemini-3.1-flash-lite-image": { inputText: 0.25, inputImage: 0.25, outputText: 1.5, outputImage: 30 },
-  "gpt-image-2.5-sunburst": { inputText: 5, inputImage: 8, outputImage: 30 },
-  "gpt-image-2.5-flare": { inputText: 5, inputImage: 8, outputImage: 30 },
-  "gpt-image-2": { inputText: 5, inputImage: 8, outputImage: 30 },
+  "gpt-image-2.6-sunburst": { inputText: 5, inputImage: 8, outputImage: 30 },
 };
 
 const FIELDS = ["inputText", "inputImage", "outputText", "outputImage", "total"];

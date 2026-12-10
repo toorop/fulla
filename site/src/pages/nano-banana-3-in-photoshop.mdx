@@ -3,7 +3,7 @@ layout: ../layouts/Article.astro
 title: Nano Banana 3 in Photoshop
 metaTitle: 'Nano Banana 3 in Photoshop: generative fill with Google’s new model, today'
 description: Use Google's Nano Banana 3 for generative fill in Photoshop today, with the free Fulla plugin and your own Google key. What it changes, what it costs, how to set it up.
-updated: 2026-12-09
+updated: 2026-12-10
 ogImage: /og-nano-banana-3.jpg
 ogImageAlt: 'Nano Banana 3 in Photoshop, today, with Fulla. A wooden table, before and after a glass mug of tea is added.'
 ---
@@ -11,12 +11,6 @@ ogImageAlt: 'Nano Banana 3 in Photoshop, today, with Fulla. A wooden table, befo
 import Compare from '../components/Compare.astro';
 import mugBefore from '../assets/examples/nb3-mug-avant.jpg';
 import mugAfter from '../assets/examples/nb3-mug-apres.jpg';
-import { DOWNLOAD_CCX } from '../lib/download.mjs';
-
-<div class="notice">
-<p>Nano Banana 3 is in <strong>Fulla 0.1.3</strong>. Adobe Exchange still offers 0.1.2 until Adobe has reviewed the update. To use Nano Banana 3 today, get Fulla from GitHub: download the file and double-click it, and the Creative Cloud app installs it.</p>
-<a class="btn btn-solid" data-umami-event="download" data-umami-event-from="nb3" href={DOWNLOAD_CCX}>Download Fulla 0.1.3 (fulla.ccx)</a> <a class="btn btn-line" href="/docs/install/#from-github-windows-and-macos">Install from GitHub, step by step</a>
-</div>
 
 Google released Nano Banana 3, its newest image model, on 8 December 2026. You can use it for generative fill today with Fulla, a free plugin for Adobe Photoshop: select an area, describe what you want, and click Generate. You pay Google per image, with your own key.
 
@@ -54,7 +48,7 @@ Not yet. On 9 December 2026, Photoshop's generative fill offers Nano Banana 2 an
 
 ## Set up Nano Banana 3 in Photoshop
 
-1. Install Fulla 0.1.3 or later in Photoshop 27.11 or later: [from GitHub](/docs/install/#from-github-windows-and-macos) for now, as Adobe Exchange still has 0.1.2.
+1. [Install Fulla](/docs/install/) 0.1.3 or later in Photoshop 27.11 or later, from Adobe Exchange.
 2. Create a key in [Google AI Studio](https://aistudio.google.com/apikey) and turn on billing for its project: Nano Banana 3 has no free tier.
 3. Open **Plugins > Fulla**, click **Add a key** under Google (Gemini API) and paste the key. See [First run](/docs/first-run/).
 4. Nano Banana 3 is selected for Google. Select an area, describe what you want, and click **Generate**.
